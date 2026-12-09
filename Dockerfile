@@ -8,13 +8,13 @@ RUN corepack enable
 RUN apk add --no-cache git
 
 # build deps
-RUN git clone --depth 1 https://github.com/imputnet/cobalt.git cobalt
+RUN git clone --depth 1 -b deploy https://github.com/CloudWaddie/cobalt.git /cobalt
 WORKDIR /cobalt
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter=./web
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm --filter=./web exec svelte-kit sync
 
 # runtime deps
 COPY --from=static-web-server /static-web-server /usr/local/bin/static-web-server
-COPY ./start.sh /start.sh
+COPY --chmod=755 ./start.sh /start.sh
 
 ENTRYPOINT ["/start.sh"]
